@@ -1,0 +1,1157 @@
+html<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Banking System</title>
+  <style>
+    :root {
+      --bg: #081120;
+      --panel: rgba(15, 23, 42, 0.84);
+      --panel-2: rgba(10, 18, 34, 0.95);
+      --border: rgba(148, 163, 184, 0.15);
+      --text: #e8eefc;
+      --muted: #97a6c2;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #fb7185;
+      --warning: #f59e0b;
+      --shadow: 0 22px 60px rgba(2, 8, 23, 0.52);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 24%),
+        radial-gradient(circle at top right, rgba(34, 197, 94, 0.12), transparent 22%),
+        linear-gradient(180deg, #07101d 0%, #0a1324 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.09);
+      color: #d8f5ff;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.9);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .left-column,
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 0;
+    }
+
+    .panel-title {
+      font-size: 1.04rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .panel-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .panel-body {
+      padding: 20px 22px 22px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(10, 17, 30, 0.88));
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -30px auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 60%);
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .card-value {
+      font-size: 1.8rem;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+    }
+
+    .card-meta {
+      margin-top: 10px;
+      color: #bdd0ea;
+      font-size: 0.9rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #c8d5eb;
+      font-size: 0.92rem;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(8, 14, 26, 0.78);
+      color: var(--text);
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      box-shadow: 0 10px 24px rgba(2, 8, 23, 0.28);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+    }
+
+    .btn-dark {
+      background: linear-gradient(135deg, #334155, #1e293b);
+    }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.82);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 0.9rem;
+      color: #cdd8ee;
+      padding: 15px 16px;
+      background: rgba(15, 23, 42, 0.96);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      color: #e5eefc;
+      font-size: 0.96rem;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 41, 59, 0.36);
+    }
+
+    .empty-state {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .terminal {
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+      background:
+        linear-gradient(180deg, rgba(5, 10, 20, 0.96), rgba(7, 11, 20, 0.98)),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.1), transparent 22%);
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow:
+        0 24px 60px rgba(2, 8, 23, 0.52),
+        inset 0 0 0 1px rgba(148, 163, 184, 0.04),
+        0 0 40px rgba(56, 189, 248, 0.08);
+      overflow: hidden;
+    }
+
+    .terminal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .terminal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot.red { background: #fb7185; }
+    .terminal-dot.yellow { background: #fbbf24; }
+    .terminal-dot.green { background: #34d399; }
+
+    .terminal-title {
+      font-size: 0.92rem;
+      color: #cad7ef;
+    }
+
+    .terminal-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .terminal-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #d9e9ff;
+      padding: 2px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: lineIn 0.22s ease forwards;
+    }
+
+    .terminal-line.info { color: #d9e9ff; }
+    .terminal-line.success { color: #a7f3d0; }
+    .terminal-line.error { color: #fda4af; }
+    .terminal-line.warn { color: #fde68a; }
+    .terminal-line.command { color: #7dd3fc; }
+
+    @keyframes lineIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(8, 12, 22, 0.92);
+    }
+
+    .prompt-symbol {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #67e8f9;
+      font-size: 1rem;
+      min-width: 22px;
+    }
+
+    .terminal-input {
+      flex: 1;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #e6f1ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.98rem;
+    }
+
+    .result-panel {
+      min-height: 140px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.78);
+      color: #d6e4fb;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+
+    .chart {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      height: 220px;
+      margin-top: 8px;
+      padding: 18px 10px 8px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.78);
+    }
+
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 56px;
+      border-radius: 12px 12px 6px 6px;
+      background: linear-gradient(180deg, #38bdf8, #22c55e);
+      box-shadow: 0 10px 22px rgba(56, 189, 248, 0.18);
+      transition: 0.25s ease;
+    }
+
+    .bar-value {
+      font-size: 0.85rem;
+      color: #c9d6eb;
+    }
+
+    .bar-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app-shell {
+        padding: 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .terminal {
+        min-height: 440px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">Mini Banking System</div>
+        <div class="brand-subtitle">Account Operations and Transaction Management Dashboard</div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="backendStatus">Frontend Preview Mode</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="left-column">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Banking Overview</div>
+              <div class="panel-subtitle">Quick summary of accounts, balances, and recent activity</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="cards">
+              <div class="card">
+                <div class="card-label">Total Accounts</div>
+                <div class="card-value" id="totalAccountsCard">0</div>
+                <div class="card-meta" id="totalAccountsMeta">No customer accounts created</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Total Bank Balance</div>
+                <div class="card-value" id="totalBalanceCard">₹0.00</div>
+                <div class="card-meta">Combined balance of all accounts</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Latest Account</div>
+                <div class="card-value" id="latestAccountCard">-</div>
+                <div class="card-meta" id="latestAccountMeta">No recent account activity</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Transaction Log</div>
+                <div class="card-value" id="transactionCountCard">0</div>
+                <div class="card-meta" id="transactionCountMeta">No transactions recorded</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Account Operations</div>
+              <div class="panel-subtitle">Create accounts, process deposits and withdrawals, and manage records</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="accNo">Account Number</label>
+                <input id="accNo" type="number" min="1" placeholder="Enter account number" />
+              </div>
+              <div class="field">
+                <label for="name">Account Holder Name</label>
+                <input id="name" type="text" placeholder="Enter customer name" />
+              </div>
+              <div class="field">
+                <label for="balance">Initial / Transaction Amount</label>
+                <input id="balance" type="number" min="0" step="0.01" placeholder="Enter amount" />
+              </div>
+              <div class="field">
+                <label for="operationType">Operation Type</label>
+                <select id="operationType">
+                  <option value="">Select operation</option>
+                  <option value="CREATE">Create Account</option>
+                  <option value="DEPOSIT">Deposit</option>
+                  <option value="WITHDRAW">Withdraw</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="searchAccNo">Search / Transaction History Account Number</label>
+                <input id="searchAccNo" type="number" min="1" placeholder="Enter account number for search or last 5 transactions" />
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button class="btn btn-primary" id="createAccountBtn">Create Account</button>
+              <button class="btn btn-success" id="depositBtn">Deposit</button>
+              <button class="btn btn-danger" id="withdrawBtn">Withdraw</button>
+              <button class="btn btn-dark" id="searchAccountBtn">Search Account</button>
+              <button class="btn btn-dark" id="summaryBtn">View Summary</button>
+              <button class="btn btn-warn" id="lastTransactionsBtn">Last 5 Transactions</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Account Directory</div>
+              <div class="panel-subtitle">Browse customer account details saved in the system</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="controls-grid">
+              <div class="field">
+                <label for="filterAccNo">Filter by Account Number</label>
+                <input id="filterAccNo" type="number" min="1" placeholder="Enter account number" />
+              </div>
+              <div class="field">
+                <label for="filterName">Filter by Name</label>
+                <input id="filterName" type="text" placeholder="Enter account holder name" />
+              </div>
+            </div>
+
+            <div class="button-row" style="margin-top: 0; margin-bottom: 18px;">
+              <button class="btn btn-dark" id="applyFilterBtn">Apply Filter</button>
+              <button class="btn btn-warn" id="resetFiltersBtn">Reset Filter</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Account No</th>
+                    <th>Name</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="accountTableBody"></tbody>
+              </table>
+              <div class="empty-state" id="emptyState">No account records found. Create your first account to begin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">System Console</div>
+              <div class="panel-subtitle">Interactive console for backend messages and manual command input</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="terminal">
+              <div class="terminal-topbar">
+                <div class="terminal-dots">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                </div>
+                <div class="terminal-title">banking-terminal</div>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-output" id="terminalOutput"></div>
+                <div class="terminal-input-row">
+                  <div class="prompt-symbol">></div>
+                  <input id="terminalInput" class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command such as help, seed, summary, search 1001" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Results Panel</div>
+              <div class="panel-subtitle">Displays account details, transaction results, and system messages</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="result-panel" id="resultPanel">System ready. Use the account operations panel or terminal to continue.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Balance Distribution</div>
+              <div class="panel-subtitle">Visual view of balances across available accounts</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart" id="chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const storageKeys = {
+      accounts: "banking_system_accounts",
+      transactions: "banking_system_transactions"
+    };
+
+    const terminalOutput = document.getElementById("terminalOutput");
+    const terminalInput = document.getElementById("terminalInput");
+    const resultPanel = document.getElementById("resultPanel");
+    const accountTableBody = document.getElementById("accountTableBody");
+    const emptyState = document.getElementById("emptyState");
+    const chart = document.getElementById("chart");
+    const backendStatus = document.getElementById("backendStatus");
+
+    let accounts = JSON.parse(localStorage.getItem(storageKeys.accounts) || "[]");
+    let transactions = JSON.parse(localStorage.getItem(storageKeys.transactions) || "[]");
+
+    const ui = {
+      accNo: document.getElementById("accNo"),
+      name: document.getElementById("name"),
+      balance: document.getElementById("balance"),
+      operationType: document.getElementById("operationType"),
+      searchAccNo: document.getElementById("searchAccNo"),
+      filterAccNo: document.getElementById("filterAccNo"),
+      filterName: document.getElementById("filterName"),
+      totalAccountsCard: document.getElementById("totalAccountsCard"),
+      totalAccountsMeta: document.getElementById("totalAccountsMeta"),
+      totalBalanceCard: document.getElementById("totalBalanceCard"),
+      latestAccountCard: document.getElementById("latestAccountCard"),
+      latestAccountMeta: document.getElementById("latestAccountMeta"),
+      transactionCountCard: document.getElementById("transactionCountCard"),
+      transactionCountMeta: document.getElementById("transactionCountMeta")
+    };
+
+    const hasBackend = () => typeof Module !== "undefined" && Module && typeof Module.ccall === "function";
+
+    function formatCurrency(value) {
+      return "₹" + Number(value || 0).toFixed(2);
+    }
+
+    function getTimestamp() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${dd}-${mm}-${yyyy} ${hh}:${mi}:${ss}`;
+    }
+
+    function appendTerminalLine(text, type = "info") {
+      const line = document.createElement("div");
+      line.className = `terminal-line ${type}`;
+      line.textContent = text;
+      terminalOutput.appendChild(line);
+      terminalOutput.scrollTop = terminalOutput.scrollHeight;
+    }
+
+    function setResult(text) {
+      resultPanel.textContent = text;
+    }
+
+    function persist() {
+      localStorage.setItem(storageKeys.accounts, JSON.stringify(accounts));
+      localStorage.setItem(storageKeys.transactions, JSON.stringify(transactions));
+    }
+
+    function accountExists(accNo) {
+      return accounts.find(acc => Number(acc.accNo) === Number(accNo));
+    }
+
+    function logTransaction(accNo, type, amount) {
+      transactions.push({
+        accNo: Number(accNo),
+        type,
+        amount: Number(amount),
+        timestamp: getTimestamp()
+      });
+    }
+
+    function getFilteredAccounts() {
+      const filterAccNo = ui.filterAccNo.value.trim();
+      const filterName = ui.filterName.value.trim().toLowerCase();
+
+      return accounts.filter(acc => {
+        const accMatch = !filterAccNo || String(acc.accNo) === filterAccNo;
+        const nameMatch = !filterName || acc.name.toLowerCase().includes(filterName);
+        return accMatch && nameMatch;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredAccounts();
+      accountTableBody.innerHTML = "";
+
+      if (!filtered.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      filtered.forEach(acc => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${acc.accNo}</td>
+          <td>${acc.name}</td>
+          <td>${formatCurrency(acc.balance)}</td>
+        `;
+        accountTableBody.appendChild(row);
+      });
+    }
+
+    function renderCards() {
+      const totalAccounts = accounts.length;
+      const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance || 0), 0);
+      const latestAccount = totalAccounts ? accounts[accounts.length - 1] : null;
+
+      ui.totalAccountsCard.textContent = totalAccounts;
+      ui.totalAccountsMeta.textContent = totalAccounts ? `${totalAccounts} account record${totalAccounts === 1 ? "" : "s"} available` : "No customer accounts created";
+      ui.totalBalanceCard.textContent = formatCurrency(totalBalance);
+      ui.latestAccountCard.textContent = latestAccount ? latestAccount.accNo : "-";
+      ui.latestAccountMeta.textContent = latestAccount ? latestAccount.name : "No recent account activity";
+      ui.transactionCountCard.textContent = transactions.length;
+      ui.transactionCountMeta.textContent = transactions.length ? `${transactions.length} transaction record${transactions.length === 1 ? "" : "s"} maintained` : "No transactions recorded";
+    }
+
+    function renderChart() {
+      chart.innerHTML = "";
+
+      if (!accounts.length) {
+        chart.innerHTML = `<div class="empty-state" style="width:100%;">No account balance data available yet.</div>`;
+        return;
+      }
+
+      const max = Math.max(...accounts.map(acc => Number(acc.balance || 0)), 1);
+
+      accounts.slice(0, 6).forEach(acc => {
+        const wrap = document.createElement("div");
+        wrap.className = "bar-wrap";
+        const percent = Math.max(10, (Number(acc.balance || 0) / max) * 100);
+
+        wrap.innerHTML = `
+          <div class="bar-value">${formatCurrency(acc.balance)}</div>
+          <div class="bar" style="height:${percent}%;"></div>
+          <div class="bar-label">${acc.accNo}</div>
+        `;
+        chart.appendChild(wrap);
+      });
+    }
+
+    function refreshUI() {
+      renderCards();
+      renderTable();
+      renderChart();
+      persist();
+    }
+
+    function clearOperationInputs() {
+      ui.accNo.value = "";
+      ui.name.value = "";
+      ui.balance.value = "";
+      ui.operationType.value = "";
+    }
+
+    function createAccountFrontend() {
+      const accNo = Number(ui.accNo.value);
+      const name = ui.name.value.trim();
+      const balance = Number(ui.balance.value);
+
+      if (!accNo || !name || balance < 0 || Number.isNaN(balance)) {
+        appendTerminalLine("Invalid account creation input.", "error");
+        setResult("Please enter a valid account number, account holder name, and non-negative initial balance.");
+        return;
+      }
+
+      if (accountExists(accNo)) {
+        appendTerminalLine(`Account ${accNo} already exists.`, "error");
+        setResult(`Account creation failed.\nReason: Account number ${accNo} already exists.`);
+        return;
+      }
+
+      accounts.push({
+        accNo,
+        name,
+        balance
+      });
+
+      logTransaction(accNo, "CREATE", balance);
+      refreshUI();
+      appendTerminalLine(`Account ${accNo} created successfully.`, "success");
+      setResult(`Account Created Successfully\n\nAccount Number: ${accNo}\nName: ${name}\nOpening Balance: ${formatCurrency(balance)}`);
+      clearOperationInputs();
+    }
+
+    function depositFrontend() {
+      const accNo = Number(ui.accNo.value);
+      const amount = Number(ui.balance.value);
+      const account = accountExists(accNo);
+
+      if (!account || amount <= 0 || Number.isNaN(amount)) {
+        appendTerminalLine("Invalid deposit request.", "error");
+        setResult("Please enter a valid existing account number and a deposit amount greater than zero.");
+        return;
+      }
+
+      account.balance = Number(account.balance) + amount;
+      logTransaction(accNo, "DEPOSIT", amount);
+      refreshUI();
+      appendTerminalLine(`Deposit successful for account ${accNo}.`, "success");
+      setResult(`Deposit Successful\n\nAccount Number: ${accNo}\nAccount Holder: ${account.name}\nDeposit Amount: ${formatCurrency(amount)}\nUpdated Balance: ${formatCurrency(account.balance)}`);
+      clearOperationInputs();
+    }
+
+    function withdrawFrontend() {
+      const accNo = Number(ui.accNo.value);
+      const amount = Number(ui.balance.value);
+      const account = accountExists(accNo);
+
+      if (!account || amount <= 0 || Number.isNaN(amount)) {
+        appendTerminalLine("Invalid withdrawal request.", "error");
+        setResult("Please enter a valid existing account number and a withdrawal amount greater than zero.");
+        return;
+      }
+
+      if (Number(account.balance) < amount) {
+        appendTerminalLine(`Withdrawal denied for account ${accNo}. Insufficient balance.`, "warn");
+        setResult(`Withdrawal Failed\n\nAccount Number: ${accNo}\nReason: Insufficient balance\nCurrent Balance: ${formatCurrency(account.balance)}\nRequested Amount: ${formatCurrency(amount)}`);
+        return;
+      }
+
+      account.balance = Number(account.balance) - amount;
+      logTransaction(accNo, "WITHDRAW", amount);
+      refreshUI();
+      appendTerminalLine(`Withdrawal successful for account ${accNo}.`, "success");
+      setResult(`Withdrawal Successful\n\nAccount Number: ${accNo}\nAccount Holder: ${account.name}\nWithdrawal Amount: ${formatCurrency(amount)}\nUpdated Balance: ${formatCurrency(account.balance)}`);
+      clearOperationInputs();
+    }
+
+    function searchAccountFrontend() {
+      const searchAccNo = Number(ui.searchAccNo.value);
+      const account = accountExists(searchAccNo);
+
+      if (!account) {
+        appendTerminalLine("Account not found.", "warn");
+        setResult("No matching account record was found for the entered account number.");
+        return;
+      }
+
+      appendTerminalLine(`Account ${searchAccNo} found successfully.`, "success");
+      setResult(`Account Found\n\nAccount Number: ${account.accNo}\nName: ${account.name}\nCurrent Balance: ${formatCurrency(account.balance)}`);
+    }
+
+    function summaryFrontend() {
+      if (!accounts.length) {
+        appendTerminalLine("No accounts available for summary.", "warn");
+        setResult("No account data is available in the system.");
+        return;
+      }
+
+      const totalAccounts = accounts.length;
+      const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance || 0), 0);
+
+      appendTerminalLine("Account summary generated successfully.", "info");
+      setResult(`Account Summary\n\nTotal Accounts: ${totalAccounts}\nTotal Bank Balance: ${formatCurrency(totalBalance)}\nTotal Transactions Logged: ${transactions.length}`);
+    }
+
+    function lastTransactionsFrontend() {
+      const searchAccNo = Number(ui.searchAccNo.value);
+      const filtered = transactions.filter(tx => Number(tx.accNo) === searchAccNo).slice(-5);
+
+      if (!searchAccNo || !filtered.length) {
+        appendTerminalLine("No transaction history found for the entered account.", "warn");
+        setResult("No transaction records are available for the entered account number.");
+        return;
+      }
+
+      const lines = filtered.map(tx => `${tx.timestamp} | ${tx.type} | ${formatCurrency(tx.amount)}`);
+      appendTerminalLine(`Displayed last ${filtered.length} transaction(s) for account ${searchAccNo}.`, "info");
+      setResult(`Last 5 Transactions\n\nAccount Number: ${searchAccNo}\n\n${lines.join("\n")}`);
+    }
+
+    function handleFrontendCommand(command) {
+      const raw = command.trim();
+      if (!raw) return;
+
+      const lower = raw.toLowerCase();
+
+      if (lower === "help") {
+        setResult("Available commands:\nhelp\nseed\nreset\nsummary\nsearch <accno>\nlast <accno>");
+        appendTerminalLine("Displayed available terminal commands.", "info");
+        return;
+      }
+
+      if (lower === "reset") {
+        accounts = [];
+        transactions = [];
+        refreshUI();
+        appendTerminalLine("All banking demo data cleared.", "warn");
+        setResult("All local account and transaction records have been reset.");
+        return;
+      }
+
+      if (lower === "seed") {
+        accounts = [
+          { accNo: 1001, name: "Arun", balance: 5000 },
+          { accNo: 1002, name: "Kavya", balance: 7200 },
+          { accNo: 1003, name: "Meena", balance: 3100 }
+        ];
+
+        transactions = [
+          { accNo: 1001, type: "CREATE", amount: 5000, timestamp: getTimestamp() },
+          { accNo: 1002, type: "CREATE", amount: 7200, timestamp: getTimestamp() },
+          { accNo: 1003, type: "CREATE", amount: 3100, timestamp: getTimestamp() },
+          { accNo: 1002, type: "DEPOSIT", amount: 800, timestamp: getTimestamp() },
+          { accNo: 1001, type: "WITHDRAW", amount: 1000, timestamp: getTimestamp() }
+        ];
+
+        refreshUI();
+        appendTerminalLine("Sample banking records inserted successfully.", "success");
+        setResult("Demo banking data has been loaded into the dashboard.");
+        return;
+      }
+
+      if (lower === "summary") {
+        summaryFrontend();
+        return;
+      }
+
+      if (lower.startsWith("search ")) {
+        const accNo = Number(raw.split(" ")[1]);
+        ui.searchAccNo.value = accNo || "";
+        searchAccountFrontend();
+        return;
+      }
+
+      if (lower.startsWith("last ")) {
+        const accNo = Number(raw.split(" ")[1]);
+        ui.searchAccNo.value = accNo || "";
+        lastTransactionsFrontend();
+        return;
+      }
+
+      appendTerminalLine("Unknown command. Type help to see available options.", "error");
+      setResult("Unknown command received. Use help, seed, reset, summary, search <accno>, or last <accno>.");
+    }
+
+    function sendToBackend(input) {
+      if (hasBackend()) {
+        Module.ccall("processInput", null, ["string"], [input]);
+      } else {
+        handleFrontendCommand(input);
+      }
+    }
+
+    function bindButtons() {
+      document.getElementById("createAccountBtn").addEventListener("click", createAccountFrontend);
+      document.getElementById("depositBtn").addEventListener("click", depositFrontend);
+      document.getElementById("withdrawBtn").addEventListener("click", withdrawFrontend);
+      document.getElementById("searchAccountBtn").addEventListener("click", searchAccountFrontend);
+      document.getElementById("summaryBtn").addEventListener("click", summaryFrontend);
+      document.getElementById("lastTransactionsBtn").addEventListener("click", lastTransactionsFrontend);
+
+      document.getElementById("applyFilterBtn").addEventListener("click", () => {
+        renderTable();
+        appendTerminalLine("Account filter applied.", "info");
+        setResult("Account directory filters applied successfully.");
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        ui.filterAccNo.value = "";
+        ui.filterName.value = "";
+        renderTable();
+        appendTerminalLine("Account filter reset.", "info");
+        setResult("Account directory filters were reset.");
+      });
+    }
+
+    function bindTerminal() {
+      terminalInput.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+
+        const value = terminalInput.value.trim();
+        if (!value) return;
+
+        appendTerminalLine(`> ${value}`, "command");
+        sendToBackend(value);
+        terminalInput.value = "";
+      });
+    }
+
+    function attachBackendHooks() {
+      window.Module = window.Module || {};
+
+      const previousPrint = window.Module.print;
+      const previousPrintErr = window.Module.printErr;
+
+      window.Module.print = function (...args) {
+        const text = args.join(" ");
+        appendTerminalLine(text, "info");
+        setResult(text);
+        if (typeof previousPrint === "function") previousPrint(...args);
+      };
+
+      window.Module.printErr = function (...args) {
+        const text = args.join(" ");
+        appendTerminalLine(text, "error");
+        setResult(text);
+        if (typeof previousPrintErr === "function") previousPrintErr(...args);
+      };
+    }
+
+    function init() {
+      attachBackendHooks();
+      bindButtons();
+      bindTerminal();
+      refreshUI();
+      appendTerminalLine("Mini Banking System dashboard initialized successfully.", "success");
+      appendTerminalLine("Type help in the terminal to view available commands.", "info");
+
+      if (hasBackend()) {
+        backendStatus.textContent = "Connected to Emscripten Backend";
+      } else {
+        backendStatus.textContent = "Frontend Preview Mode";
+      }
+
+      terminalInput.focus();
+    }
+
+    init();
+  </script>
+
+  <script src="banking.js"></script>
+</body>
+</html>
